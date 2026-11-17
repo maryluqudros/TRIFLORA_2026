@@ -15,14 +15,17 @@ $id_cliente = $_SESSION['cliente_id'];
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <title>Minha Conta - TRIFLORA</title>
     <!-- Puxa as fontes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
-    
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@500;700&display=swap"
+        rel="stylesheet">
+
     <style>
         /* Reset básico */
         * {
@@ -33,7 +36,8 @@ $id_cliente = $_SESSION['cliente_id'];
 
         body {
             font-family: 'Lato', sans-serif;
-            background-color: #faf6f0; /* Fundo creme igual ao da loja */
+            background-color: #faf6f0;
+            /* Fundo creme igual ao da loja */
             color: #333;
             min-height: 100vh;
         }
@@ -45,7 +49,7 @@ $id_cliente = $_SESSION['cliente_id'];
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
         }
 
         .top-nav .logo {
@@ -69,7 +73,8 @@ $id_cliente = $_SESSION['cliente_id'];
             padding: 0 20px;
             display: flex;
             flex-direction: column;
-            align-items: center; /* Centraliza tudo */
+            align-items: center;
+            /* Centraliza tudo */
         }
 
         /* Cabeçalho */
@@ -103,8 +108,9 @@ $id_cliente = $_SESSION['cliente_id'];
             background: #ffffff;
             border-radius: 12px;
             padding: 30px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-            border-left: 5px solid #f08a9e; /* Detalhe rosa */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border-left: 5px solid #f08a9e;
+            /* Detalhe rosa */
         }
 
         .card-principal h2 {
@@ -154,9 +160,9 @@ $id_cliente = $_SESSION['cliente_id'];
             background: #ffffff;
             border-radius: 12px;
             padding: 25px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
             text-align: center;
-            border: 1px solid rgba(0,0,0,0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
         }
 
         .card-menor h3 {
@@ -174,7 +180,8 @@ $id_cliente = $_SESSION['cliente_id'];
         .destaque-desconto {
             font-size: 1.5rem;
             font-weight: 700;
-            color: #f29c38; /* Laranja */
+            color: #f29c38;
+            /* Laranja */
             margin-top: 10px;
             display: block;
         }
@@ -209,7 +216,8 @@ $id_cliente = $_SESSION['cliente_id'];
         }
 
         .btn-sair {
-            background-color: #f29c38; /* Laranja da logo */
+            background-color: #f29c38;
+            /* Laranja da logo */
             color: #fff;
             border: 1px solid #f29c38;
         }
@@ -224,12 +232,14 @@ $id_cliente = $_SESSION['cliente_id'];
             .cards-grid {
                 grid-template-columns: 1fr;
             }
+
             .header-painel h1 {
                 font-size: 2rem;
             }
         }
     </style>
 </head>
+
 <body>
 
     <!-- Navbar -->
@@ -240,14 +250,14 @@ $id_cliente = $_SESSION['cliente_id'];
 
     <!-- Conteúdo -->
     <div class="painel-container">
-        
+
         <header class="header-painel">
             <h1>Bem-vindo(a), <?php echo $nome_cliente; ?>!</h1>
             <p>Que bom ter você por aqui. Acompanhe sua conta abaixo.</p>
         </header>
 
         <div class="cards-wrapper">
-            
+
             <!-- Card Principal -->
             <div class="card-principal">
                 <h2>Minha Conta</h2>
@@ -259,9 +269,29 @@ $id_cliente = $_SESSION['cliente_id'];
                 </ul>
             </div>
 
+            <!-- NOVO: Meu Carrinho -->
+            <div class="card-principal" style="margin-top: 20px;">
+                <h2>Meu Carrinho</h2>
+                <div id="lista-carrinho">
+                    <!-- O JavaScript vai preencher aqui -->
+                    <p style="color: #777;">Seu carrinho está vazio.</p>
+                </div>
+                <div id="total-carrinho"
+                    style="margin-top: 15px; font-weight: bold; font-size: 1.2rem; color: #2d4a22; display: none;">
+                    Total: R$ <span id="valor-total">0.00</span>
+                </div>
+
+                <form action="php/finalizar_pedido.php" method="POST" id="form-finalizar"
+                    style="display: none; margin-top: 20px;">
+                    <input type="hidden" name="carrinho_dados" id="input-carrinho">
+                    <input type="hidden" name="valor_total" id="input-total">
+                    <button type="submit" class="btn btn-sair" style="width: 100%;">Finalizar Pedido</button>
+                </form>
+            </div>
+
             <!-- Grid de Cards Menores -->
             <div class="cards-grid">
-                
+
                 <div class="card-menor">
                     <h3>Desconto Especial</h3>
                     <p>Você ganhou um mimo!</p>
@@ -286,4 +316,38 @@ $id_cliente = $_SESSION['cliente_id'];
     </div>
 
 </body>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        let carrinho = JSON.parse(localStorage.getItem('carrinhoTriflora')) || [];
+        let lista = document.getElementById('lista-carrinho');
+        let totalDiv = document.getElementById('total-carrinho');
+        let formFinalizar = document.getElementById('form-finalizar');
+        let total = 0;
+
+        if (carrinho.length > 0) {
+            lista.innerHTML = ''; // Limpa o "vazio"
+
+            carrinho.forEach(item => {
+                let subtotal = item.preco * item.quantidade;
+                total += subtotal;
+                lista.innerHTML += `
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 10px 0;">
+                    <span>${item.quantidade}x ${item.nome}</span>
+                    <strong>R$ ${subtotal.toFixed(2).replace('.', ',')}</strong>
+                </div>
+            `;
+            });
+
+            // Mostra o total e o botão
+            totalDiv.style.display = 'block';
+            formFinalizar.style.display = 'block';
+            document.getElementById('valor-total').innerText = total.toFixed(2).replace('.', ',');
+
+            // Preenche os inputs escondidos com os dados do carrinho
+            document.getElementById('input-carrinho').value = JSON.stringify(carrinho);
+            document.getElementById('input-total').value = total;
+        }
+    });
+</script>
+
 </html>
