@@ -1,0 +1,266 @@
+/* --- RESET BÁSICO --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Lato', sans-serif;
+    background-color: #faf6f0; /* Creme */
+    background-image: radial-gradient(#faf6f0 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: #333333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Botão de voltar */
+.back-home {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    text-decoration: none;
+    color: #2d4a22; /* Verde Escuro */
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: color 0.3s;
+    background: #ffffff;
+    padding: 8px 15px;
+    border-radius: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.back-home:hover {
+    color: #f08a9e; /* Rosa */
+}
+
+/* --- CONTAINER PRINCIPAL --- */
+.auth-wrapper {
+    background-color: #ffffff;
+    width: 100%;
+    max-width: 500px;
+    border-radius: 12px;
+    box-shadow: 0 15px 40px rgba(45, 74, 34, 0.08);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Cabeçalho */
+.auth-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-header .logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    margin-bottom: 10px;
+}
+
+.auth-header .logo img {
+    height: 40px;
+}
+
+.auth-header .logo span {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2d4a22; /* Verde Escuro */
+    letter-spacing: 2px;
+}
+
+.auth-header p {
+    color: #666666;
+    font-size: 0.9rem;
+}
+
+/* --- ABAS PRINCIPAIS --- */
+.main-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 30px;
+    background-color: #faf6f0; /* Creme */
+    padding: 5px;
+    border-radius: 8px;
+}
+
+.main-tab-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    background: transparent;
+    font-family: 'Lato', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #666666;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.main-tab-btn.active {
+    background-color: #ffffff;
+    color: #2d4a22; /* Verde Escuro */
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+/* --- SUB-ABAS --- */
+.sub-tabs {
+    display: flex;
+    border-bottom: 1px solid #eeeeee;
+    margin-bottom: 25px;
+}
+
+.sub-tab-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    font-family: 'Lato', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #666666;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.3s;
+}
+
+.sub-tab-btn.active {
+    color: #f08a9e; /* Rosa */
+}
+
+.sub-tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: #f08a9e; /* Rosa */
+}
+
+/* --- FORMULÁRIOS --- */
+.main-tab-content, .sub-tab-content {
+    display: none;
+    animation: fadeIn 0.4s ease;
+}
+
+.main-tab-content.active, .sub-tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    text-align: left;
+}
+
+.input-group label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #2d4a22; /* Verde Escuro */
+}
+
+.input-group input, 
+.input-group select {
+    padding: 12px 15px;
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+    font-family: 'Lato', sans-serif;
+    font-size: 0.95rem;
+    color: #333333;
+    background-color: #ffffff;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.input-group input:focus, 
+.input-group select:focus {
+    outline: none;
+    border-color: #6b8c5e; /* Verde Folha */
+    box-shadow: 0 0 0 3px rgba(107, 140, 94, 0.15);
+}
+
+.input-group small {
+    font-size: 0.75rem;
+    color: #666666;
+    margin-top: 2px;
+}
+
+.btn-submit {
+    background-color: #2d4a22; /* Verde Escuro */
+    color: #ffffff;
+    border: none;
+    padding: 14px;
+    border-radius: 6px;
+    font-family: 'Lato', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background-color 0.3s ease;
+}
+
+.btn-submit:hover {
+    background-color: #6b8c5e; /* Verde Folha */
+}
+
+/* Botão de funcionário (Laranja) */
+.btn-func {
+    background-color: #f29c38;
+}
+.btn-func:hover {
+    background-color: #d8822b;
+}
+
+.forgot-pass {
+    text-align: center;
+    display: block;
+    margin-top: 15px;
+    font-size: 0.85rem;
+    color: #666666;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.forgot-pass:hover {
+    color: #f08a9e; /* Rosa */
+    text-decoration: underline;
+}
+
+/* Responsividade */
+@media (max-width: 500px) {
+    .auth-wrapper {
+        padding: 25px 20px;
+    }
+    .back-home {
+        position: relative;
+        top: 0;
+        left: 0;
+        display: inline-block;
+        margin-bottom: 15px;
+    }
+    body {
+        flex-direction: column;
+    }
+}

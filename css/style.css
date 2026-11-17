@@ -1,0 +1,318 @@
+/* Reset Básico */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Variáveis de Cores (Paleta da Logo/Banner) */
+:root {
+    --verde-escuro: #2d4a22; /* Verde do texto "TRIFLORA" */
+    --verde-folha: #6b8c5e;
+    --rosa: #f08a9e;
+    --laranja: #f29c38;
+    --amarelo: #f7c84b;
+    --fundo-creme: #fcf8f2;
+    --texto-escuro: #333333;
+}
+
+body {
+    font-family: 'Lato', sans-serif;
+    background-color: var(--fundo-creme);
+    color: var(--texto-escuro);
+}
+
+h1, h2, h3 {
+    font-family: 'Playfair Display', serif;
+    color: var(--verde-escuro);
+}
+
+/* NAVBAR */
+header {
+    background-color: var(--fundo-creme);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 5%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.nav-logo a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    gap: 15px;
+}
+
+.nav-logo img {
+    height: 50px;
+    width: auto;
+}
+
+.nav-logo span {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--verde-escuro);
+    letter-spacing: 2px;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--verde-escuro);
+    font-weight: 700;
+    transition: color 0.3s;
+}
+
+.nav-links a:hover {
+    color: var(--rosa);
+}
+
+.cart-btn {
+    background-color: var(--verde-escuro);
+    color: white !important;
+    padding: 10px 20px;
+    border-radius: 25px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cart-btn:hover {
+    background-color: var(--verde-folha);
+}
+
+.cart-count {
+    background-color: var(--laranja);
+    color: white;
+    border-radius: 50%;
+    padding: 2px 8px;
+    font-size: 0.8rem;
+}
+
+/* BANNER */
+.banner {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.banner img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* PRODUTOS */
+.products-section {
+    padding: 60px 5%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 40px;
+    position: relative;
+}
+
+.section-title::after {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 3px;
+    background-color: var(--rosa);
+    margin: 10px auto 0;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+}
+
+.product-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.product-image {
+    height: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-info {
+    padding: 20px;
+    text-align: center;
+}
+
+.product-info h3 {
+    font-size: 1.3rem;
+    margin-bottom: 10px;
+}
+
+.product-info p {
+    color: #777;
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+}
+
+.price {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--verde-escuro);
+    margin-bottom: 15px;
+}
+
+.btn-add {
+    background-color: var(--rosa);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 700;
+    width: 100%;
+    transition: background-color 0.3s;
+}
+
+.btn-add:hover {
+    background-color: #e07286;
+}
+
+/* INFORMAÇÕES GERAIS (CENTRALIZADO E LIMPO) */
+.about-section {
+    background-color: #f4efe6; /* Fundo creme levemente mais escuro para destacar */
+    padding: 80px 5%;
+    display: flex;
+    justify-content: center; /* Centraliza o bloco na tela */
+}
+
+.about-container {
+    max-width: 900px;
+    width: 100%;
+    text-align: center; /* Centraliza os textos */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+}
+
+.about-text {
+    max-width: 750px;
+}
+
+.about-text h2 {
+    font-size: 2.2rem;
+    margin-bottom: 20px;
+    color: var(--verde-escuro);
+}
+
+.about-text p {
+    line-height: 1.8;
+    color: #555;
+    margin-bottom: 15px;
+    font-size: 1.05rem;
+}
+
+/* Linha sutil para separar o texto das informações */
+.about-divider {
+    width: 80px;
+    height: 2px;
+    background-color: var(--rosa);
+    margin: 10px 0;
+}
+
+.about-info {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 50px; /* Espaço entre as colunas de informação */
+    width: 100%;
+}
+
+.info-item h3 {
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    color: var(--verde-escuro);
+    font-family: 'Playfair Display', serif;
+    letter-spacing: 1px;
+}
+
+.info-item p {
+    color: #666;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+/* Responsividade para telas menores */
+@media (max-width: 768px) {
+    .about-info {
+        flex-direction: column;
+        gap: 30px;
+    }
+}
+
+/* FOOTER */
+footer {
+    background-color: var(--verde-escuro);
+    color: white;
+    text-align: center;
+    padding: 30px 5%;
+}
+
+.footer-content p {
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+    color: #d1d1d1;
+}
+
+/* Responsividade Básica */
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .nav-logo span {
+        font-size: 1.5rem;
+    }
+
+    .nav-links {
+        gap: 15px;
+    }
+}
