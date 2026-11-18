@@ -8,6 +8,6 @@ $_SESSION = array();
 session_destroy();
 
 // Redireciona para a tela de login
-header("Location: login.php");
+header("Location: ../login.php");
 exit;
 ?>

@@ -8,19 +8,46 @@ if (!isset($_SESSION['funcionario_id'])) {
     exit;
 }
 
-// 1. Puxa a conexão com o banco (está dentro da pasta php)
+// 1. Puxa a conexão com o banco
 require_once 'php/conexao.php';
 
 // 2. Pega os dados da sessão
 $nome_funcionario = $_SESSION['funcionario_nome'];
 $cargo_funcionario = $_SESSION['funcionario_cargo'];
 
-// 3. BUSCA OS PEDIDOS NO BANCO DE DADOS
-$sql_pedidos = "SELECT p.id, p.valor_total, p.status, p.data_pedido, c.nome as cliente_nome 
+// 3. LÓGICA PARA O FUNCIONÁRIO ATUALIZAR O STATUS DO PEDIDO
+if (isset($_POST['atualizar_status'])) {
+    $pedido_id = $_POST['pedido_id'];
+    $novo_status = $_POST['novo_status'];
+    
+    $sql_update = "UPDATE pedidos SET status = ? WHERE id = ?";
+    $stmt = $conexao->prepare($sql_update);
+    $stmt->bind_param("si", $novo_status, $pedido_id);
+    $stmt->execute();
+}
+
+// --- NOVO: BUSCANDO OS NÚMEROS REAIS DO BANCO ---
+
+// 4. Contar Pedidos de Hoje
+$hoje = date('Y-m-d');
+// O LIKE '$hoje%' pega tudo que começar com a data de hoje (ex: 2023-10-25 14:30:00)
+$sql_count_pedidos = "SELECT COUNT(id) as total_pedidos FROM pedidos WHERE data_pedido LIKE '$hoje%'";
+$res_pedidos = mysqli_query($conexao, $sql_count_pedidos);
+$dados_pedidos = mysqli_fetch_assoc($res_pedidos);
+$pedidos_hoje = $dados_pedidos['total_pedidos'];
+
+// 5. Contar Produtos no Estoque 
+// (Supondo que sua tabela de produtos se chame 'produtos' e a coluna de estoque 'quantidade')
+$sql_count_produtos = "SELECT COUNT(id) as total_produtos FROM produtos"; 
+$res_produtos = mysqli_query($conexao, $sql_count_produtos);
+$dados_produtos = mysqli_fetch_assoc($res_produtos);
+$produtos_estoque = $dados_produtos['total_produtos'];
+
+// 6. BUSCA OS PEDIDOS PARA A TABELA (USANDO JOIN)
+$sql_pedidos = "SELECT p.id, p.valor_total, p.status, p.data_pedido, c.nome as nome_cliente 
                 FROM pedidos p 
                 JOIN clientes c ON p.cliente_id = c.id 
                 ORDER BY p.id DESC";
-
 $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
 ?> 
 
@@ -30,31 +57,26 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel do Funcionário - TRIFLORA</title>
-    <!-- Fontes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
     
     <style>
         /* --- RESET --- */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Lato', sans-serif;
-            background-color: #f4f6f8; /* Fundo cinza bem claro, típico de dashboards */
+            background-color: #f4f6f8;
             color: #333;
             display: flex;
             min-height: 100vh;
         }
 
-        /* --- SIDEBAR (BARRA LATERAL) --- */
+        /* --- SIDEBAR --- */
         .sidebar {
             width: 250px;
-            background-color: #2d4a22; /* Verde Escuro TRIFLORA */
+            background-color: #2d4a22;
             color: #fff;
             display: flex;
             flex-direction: column;
@@ -76,10 +98,7 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
             text-decoration: none;
         }
 
-        .sidebar-menu {
-            list-style: none;
-            flex: 1;
-        }
+        .sidebar-menu { list-style: none; flex: 1; }
 
         .sidebar-menu li a {
             display: block;
@@ -95,12 +114,10 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
         .sidebar-menu li a.active {
             background-color: rgba(255,255,255,0.1);
             color: #fff;
-            border-left-color: #f29c38; /* Detalhe Laranja */
+            border-left-color: #f29c38;
         }
 
-        .sidebar-footer {
-            padding: 0 30px;
-        }
+        .sidebar-footer { padding: 0 30px; }
 
         .btn-logout-side {
             display: block;
@@ -115,20 +132,17 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
             transition: background 0.3s;
         }
 
-        .btn-logout-side:hover {
-            background-color: #c0392b;
-        }
+        .btn-logout-side:hover { background-color: #c0392b; }
 
         /* --- CONTEÚDO PRINCIPAL --- */
         .main-content {
-            margin-left: 250px; /* Deixa espaço para a sidebar */
+            margin-left: 250px;
             flex: 1;
             padding: 40px;
             display: flex;
             flex-direction: column;
         }
 
-        /* Topo do Conteúdo */
         .top-header {
             display: flex;
             justify-content: space-between;
@@ -152,13 +166,10 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
             box-shadow: 0 2px 10px rgba(0,0,0,0.05);
         }
 
-        .user-profile span {
-            font-weight: 700;
-            color: #2d4a22;
-        }
+        .user-profile span { font-weight: 700; color: #2d4a22; }
 
         .cargo-badge {
-            background-color: #f08a9e; /* Rosa */
+            background-color: #f08a9e;
             color: #fff;
             padding: 4px 12px;
             border-radius: 15px;
@@ -175,7 +186,7 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
             box-shadow: 0 4px 20px rgba(0,0,0,0.03);
             width: 100%;
             max-width: 1000px;
-            margin: 0 auto; /* Centraliza o bloco branco na tela */
+            margin: 0 auto;
         }
 
         .welcome-text {
@@ -184,7 +195,6 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
             color: #666;
         }
 
-        /* Grid de Resumo (Topo) */
         .resumo-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -221,7 +231,6 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
             display: block;
         }
 
-        /* Mural de Avisos */
         .mural-avisos {
             background-color: #fffaf5;
             border: 1px solid #fce4d4;
@@ -231,79 +240,79 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
             margin-bottom: 40px;
         }
 
-        .mural-avisos h3 {
-            font-size: 1.1rem;
+        .mural-avisos h3 { font-size: 1.1rem; color: #2d4a22; margin-bottom: 5px; }
+        .mural-avisos p { color: #666; font-size: 0.95rem; font-style: italic; }
+
+        /* --- TABELA DE PEDIDOS --- */
+        .tabela-pedidos {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .tabela-pedidos thead {
+            background-color: #faf6f0;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tabela-pedidos th {
+            padding: 15px 10px;
+            text-align: left;
             color: #2d4a22;
-            margin-bottom: 5px;
-        }
-
-        .mural-avisos p {
-            color: #666;
-            font-size: 0.95rem;
-            font-style: italic;
-        }
-
-        /* Grid de Ações (Cards Menores) */
-        .acoes-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-        }
-
-        .card-acao {
-            background: #ffffff;
-            border: 1px solid #eee;
-            border-radius: 10px;
-            padding: 25px;
-            text-align: center;
-            text-decoration: none;
-            color: #333;
-            transition: all 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .card-acao:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(45, 74, 34, 0.08);
-            border-color: #d1d9d0;
-        }
-
-        .card-acao h3 {
-            font-family: 'Playfair Display', serif;
-            color: #2d4a22;
-            font-size: 1.2rem;
-            margin-bottom: 10px;
-        }
-
-        .card-acao p {
-            color: #777;
-            font-size: 0.9rem;
-            margin-bottom: 20px;
-        }
-
-        .btn-acao {
-            display: inline-block;
-            padding: 10px 20px;
-            background-color: #f4f6f8;
-            color: #2d4a22;
-            border-radius: 5px;
             font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .tabela-pedidos td {
+            padding: 15px 10px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+            font-size: 0.95rem;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .status-aguardando { background: #fff3cd; color: #856404; }
+        .status-confirmado { background: #cce5ff; color: #004085; }
+        .status-preparacao { background: #e2e3e5; color: #383d41; }
+        .status-entrega { background: #d4edda; color: #155724; }
+        .status-entregue { background: #28a745; color: #fff; }
+        .status-cancelado { background: #f8d7da; color: #721c24; }
+
+        .form-status { display: flex; gap: 8px; align-items: center; }
+
+        .form-status select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Lato', sans-serif;
             font-size: 0.85rem;
+            color: #333;
+            background-color: #f9f9f9;
+            cursor: pointer;
+        }
+
+        .btn-atualizar {
+            background-color: #2d4a22;
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.8rem;
             transition: background 0.3s;
         }
 
-        .card-acao:hover .btn-acao {
-            background-color: #2d4a22;
-            color: #fff;
-        }
+        .btn-atualizar:hover { background-color: #1e3316; }
 
-        .card-gerente {
-            border: 2px solid #f29c38;
-        }
-
-        /* Link para voltar à loja */
         .back-to-store {
             text-align: center;
             margin-top: 30px;
@@ -318,46 +327,19 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
             font-size: 0.95rem;
         }
 
-        .back-to-store a:hover {
-            text-decoration: underline;
-        }
+        .back-to-store a:hover { text-decoration: underline; }
 
-        /* --- RESPONSIVIDADE (CELULAR) --- */
         @media (max-width: 900px) {
-            body {
-                flex-direction: column;
-            }
-            .sidebar {
-                width: 100%;
-                height: auto;
-                position: relative;
-                padding: 15px;
-                flex-direction: row;
-                justify-content: space-between;
-                align-items: center;
-            }
-            .sidebar-logo {
-                margin-bottom: 0;
-                font-size: 1.3rem;
-            }
-            .sidebar-menu, .sidebar-footer {
-                display: none; /* Esconde o menu lateral no celular */
-            }
-            .main-content {
-                margin-left: 0;
-                padding: 20px;
-            }
-            .top-header {
-                flex-direction: column;
-                gap: 15px;
-                align-items: flex-start;
-            }
-            .resumo-grid {
-                grid-template-columns: 1fr;
-            }
-            .dashboard-wrapper {
-                padding: 20px;
-            }
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; padding: 15px; flex-direction: row; justify-content: space-between; align-items: center; }
+            .sidebar-logo { margin-bottom: 0; font-size: 1.3rem; }
+            .sidebar-menu, .sidebar-footer { display: none; }
+            .main-content { margin-left: 0; padding: 20px; }
+            .top-header { flex-direction: column; gap: 15px; align-items: flex-start; }
+            .resumo-grid { grid-template-columns: 1fr; }
+            .dashboard-wrapper { padding: 20px; }
+            .tabela-pedidos th, .tabela-pedidos td { padding: 10px 5px; font-size: 0.85rem; }
+            .form-status { flex-direction: column; align-items: flex-start; }
         }
     </style>
 </head>
@@ -369,7 +351,6 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
         
         <ul class="sidebar-menu">
             <li><a href="#" class="active">Visão Geral</a></li>
-            <li><a href="#">Gerenciar Estoque</a></li>
             <li><a href="#">Pedidos</a></li>
             <?php if ($cargo_funcionario == 'gerente'): ?>
             <li><a href="#">Equipe</a></li>
@@ -384,7 +365,6 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
     <!-- CONTEÚDO PRINCIPAL -->
     <main class="main-content">
         
-        <!-- Topo -->
         <header class="top-header">
             <h1>Painel de Controle</h1>
             <div class="user-profile">
@@ -393,19 +373,20 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
             </div>
         </header>
 
-        <!-- Bloco Centralizado -->
         <div class="dashboard-wrapper">
             
             <p class="welcome-text">Bem-vindo(a) de volta! Aqui está o resumo da loja hoje.</p>
 
-            <!-- Resumo -->
+            <!-- RESUMO AGORA COM PHP -->
             <div class="resumo-grid">
                 <div class="resumo-card laranja">
-                    <span class="numero">12</span>
+                    <!-- Puxa a variável $pedidos_hoje -->
+                    <span class="numero"><?php echo $pedidos_hoje; ?></span>
                     <span class="label">Pedidos Hoje</span>
                 </div>
                 <div class="resumo-card rosa">
-                    <span class="numero">45</span>
+                    <!-- Puxa a variável $produtos_estoque -->
+                    <span class="numero"><?php echo $produtos_estoque; ?></span>
                     <span class="label">Produtos no Estoque</span>
                 </div>
                 <div class="resumo-card verde">
@@ -420,74 +401,65 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
                 <p>"Pessoal, não esqueçam de conferir a temperatura da câmara fria antes de irem embora. As rosas importadas chegaram!"</p>
             </div>
 
-                        <!-- NOVO: Lista de Pedidos Recebidos -->
+            <!-- TABELA DE PEDIDOS RECEBIDOS -->
             <div style="background: #fff; border: 1px solid #eee; border-radius: 10px; padding: 25px; margin-bottom: 30px; width: 100%;">
                 <h3 style="font-family: 'Playfair Display', serif; color: #2d4a22; margin-bottom: 15px;">🛒 Últimos Pedidos Recebidos</h3>
                 
-                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <table class="tabela-pedidos">
                     <thead>
-                        <tr style="background: #faf6f0; border-bottom: 2px solid #eee;">
-                            <th style="padding: 10px; color: #2d4a22;">Pedido</th>
-                            <th style="padding: 10px; color: #2d4a22;">Cliente</th>
-                            <th style="padding: 10px; color: #2d4a22;">Total</th>
-                            <th style="padding: 10px; color: #2d4a22;">Status</th>
+                        <tr>
+                            <th>Pedido</th>
+                            <th>Cliente</th>
+                            <th>Total</th>
+                            <th>Status Atual</th>
+                            <th>Ação</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php 
                         if (mysqli_num_rows($resultado_pedidos) > 0) {
                             while($pedido = mysqli_fetch_assoc($resultado_pedidos)) { 
+                                $status_class = 'status-aguardando';
+                                if ($pedido['status'] == 'Confirmado') $status_class = 'status-confirmado';
+                                if ($pedido['status'] == 'Em preparação') $status_class = 'status-preparacao';
+                                if ($pedido['status'] == 'Saiu para entrega') $status_class = 'status-entrega';
+                                if ($pedido['status'] == 'Entregue') $status_class = 'status-entregue';
+                                if ($pedido['status'] == 'Cancelado') $status_class = 'status-cancelado';
                         ?>
-                        <tr style="border-bottom: 1px solid #eee;">
-                            <td style="padding: 10px;">#<?php echo $pedido['id']; ?></td>
-                            <td style="padding: 10px;"><?php echo $pedido['cliente_nome']; ?></td>
-                            <td style="padding: 10px;">R$ <?php echo number_format($pedido['valor_total'], 2, ',', '.'); ?></td>
-                            <td style="padding: 10px;">
-                                <span style="background: #fce4d4; color: #d8822b; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;">
+                        <tr>
+                            <td><strong>#<?php echo $pedido['id']; ?></strong></td>
+                            <td><?php echo $pedido['nome_cliente']; ?></td>
+                            <td>R$ <?php echo number_format($pedido['valor_total'], 2, ',', '.'); ?></td>
+                            <td>
+                                <span class="status-badge <?php echo $status_class; ?>">
                                     <?php echo $pedido['status']; ?>
                                 </span>
+                            </td>
+                            <td>
+                                <form method="POST" class="form-status">
+                                    <input type="hidden" name="pedido_id" value="<?php echo $pedido['id']; ?>">
+                                    <select name="novo_status">
+                                        <option value="Aguardando confirmação" <?php if($pedido['status'] == 'Aguardando confirmação') echo 'selected'; ?>>Aguardando</option>
+                                        <option value="Confirmado" <?php if($pedido['status'] == 'Confirmado') echo 'selected'; ?>>Confirmado</option>
+                                        <option value="Em preparação" <?php if($pedido['status'] == 'Em preparação') echo 'selected'; ?>>Em preparação</option>
+                                        <option value="Saiu para entrega" <?php if($pedido['status'] == 'Saiu para entrega') echo 'selected'; ?>>Saiu p/ entrega</option>
+                                        <option value="Entregue" <?php if($pedido['status'] == 'Entregue') echo 'selected'; ?>>Entregue</option>
+                                        <option value="Cancelado" <?php if($pedido['status'] == 'Cancelado') echo 'selected'; ?>>Cancelado</option>
+                                    </select>
+                                    <button type="submit" name="atualizar_status" class="btn-atualizar">Atualizar</button>
+                                </form>
                             </td>
                         </tr>
                         <?php 
                             } 
                         } else {
-                            echo "<tr><td colspan='4' style='padding: 10px; text-align: center; color: #777;'>Nenhum pedido recebido ainda.</td></tr>";
+                            echo "<tr><td colspan='5' style='padding: 20px; text-align: center; color: #777;'>Nenhum pedido recebido ainda.</td></tr>";
                         }
                         ?>
                     </tbody>
                 </table>
             </div>
 
-            <!-- Ações -->
-            <div class="acoes-grid">
-                <a href="#" class="card-acao">
-                    <div>
-                        <h3>Gerenciar Estoque</h3>
-                        <p>Adicionar, editar ou remover produtos.</p>
-                    </div>
-                    <span class="btn-acao">Acessar</span>
-                </a>
-
-                <a href="#" class="card-acao">
-                    <div>
-                        <h3>Pedidos</h3>
-                        <p>Visualizar e atualizar entregas.</p>
-                    </div>
-                    <span class="btn-acao">Acessar</span>
-                </a>
-
-                <?php if ($cargo_funcionario == 'gerente'): ?>
-                <a href="#" class="card-acao card-gerente">
-                    <div>
-                        <h3>Equipe</h3>
-                        <p>Gerenciar funcionários.</p>
-                    </div>
-                    <span class="btn-acao">Acessar</span>
-                </a>
-                <?php endif; ?>
-            </div>
-
-            <!-- Voltar para a loja -->
             <div class="back-to-store">
                 <a href="index.php">← Voltar para a Loja (Ver o site)</a>
             </div>

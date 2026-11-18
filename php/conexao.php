@@ -12,5 +12,7 @@ $conexao = mysqli_connect(
 if (!$conexao) {
     die("Falha na conexão: " . mysqli_connect_error());
 }
+$conn = $conexao; // Cria um apelido para a variável funcionar nos dois arquivos
 
 ?>
+

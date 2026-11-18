@@ -1,16 +1,28 @@
 <?php
-// Inicia a sessão para ler quem está logado
+// 1. CONEXÃO E SESSÃO
 session_start();
+require_once 'php/conexao.php'; // Puxa a conexão com o banco
 
-// BLOQUEIO DE SEGURANÇA: Se não existir a sessão do cliente, expulsa para o login
+// BLOQUEIO DE SEGURANÇA: Se não estiver logado, vai pro login
 if (!isset($_SESSION['cliente_id'])) {
     header("Location: login.php");
     exit;
 }
 
-// Pega o nome guardado na sessão
 $nome_cliente = $_SESSION['cliente_nome'];
 $id_cliente = $_SESSION['cliente_id'];
+
+// 2. LÓGICA PARA MOSTRAR O CARRINHO (Ainda na sessão, antes de finalizar)
+// Se o cliente adicionou algo no index.php, vai estar no $_SESSION['carrinho']
+$carrinho = isset($_SESSION['carrinho']) ? $_SESSION['carrinho'] : [];
+$total_carrinho = 0;
+
+// 3. LÓGICA PARA BUSCAR OS PEDIDOS JÁ FINALIZADOS NO BANCO
+$sql_pedidos = "SELECT * FROM pedidos WHERE cliente_id = ? ORDER BY data_pedido DESC";
+$stmt = $conn->prepare($sql_pedidos);
+$stmt->bind_param("i", $id_cliente);
+$stmt->execute();
+$resultado_pedidos = $stmt->get_result();
 ?>
 
 <!DOCTYPE html>
@@ -19,7 +31,6 @@ $id_cliente = $_SESSION['cliente_id'];
 <head>
     <meta charset="UTF-8">
     <title>Minha Conta - TRIFLORA</title>
-    <!-- Puxa as fontes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -27,7 +38,7 @@ $id_cliente = $_SESSION['cliente_id'];
         rel="stylesheet">
 
     <style>
-        /* Reset básico */
+        /* --- SEU CSS ORIGINAL MANTIDO --- */
         * {
             margin: 0;
             padding: 0;
@@ -37,12 +48,10 @@ $id_cliente = $_SESSION['cliente_id'];
         body {
             font-family: 'Lato', sans-serif;
             background-color: #faf6f0;
-            /* Fundo creme igual ao da loja */
             color: #333;
             min-height: 100vh;
         }
 
-        /* Navbar Superior */
         .top-nav {
             background-color: #ffffff;
             padding: 15px 5%;
@@ -66,7 +75,6 @@ $id_cliente = $_SESSION['cliente_id'];
             color: #666;
         }
 
-        /* Container Centralizado */
         .painel-container {
             max-width: 800px;
             margin: 50px auto;
@@ -74,10 +82,8 @@ $id_cliente = $_SESSION['cliente_id'];
             display: flex;
             flex-direction: column;
             align-items: center;
-            /* Centraliza tudo */
         }
 
-        /* Cabeçalho */
         .header-painel {
             text-align: center;
             margin-bottom: 40px;
@@ -95,7 +101,6 @@ $id_cliente = $_SESSION['cliente_id'];
             font-size: 1.05rem;
         }
 
-        /* Área de Cards */
         .cards-wrapper {
             width: 100%;
             display: flex;
@@ -103,14 +108,12 @@ $id_cliente = $_SESSION['cliente_id'];
             gap: 20px;
         }
 
-        /* Card Principal (Dados) */
         .card-principal {
             background: #ffffff;
             border-radius: 12px;
             padding: 30px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
             border-left: 5px solid #f08a9e;
-            /* Detalhe rosa */
         }
 
         .card-principal h2 {
@@ -148,7 +151,6 @@ $id_cliente = $_SESSION['cliente_id'];
             width: 150px;
         }
 
-        /* Grid para os Cards Menores */
         .cards-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -181,12 +183,10 @@ $id_cliente = $_SESSION['cliente_id'];
             font-size: 1.5rem;
             font-weight: 700;
             color: #f29c38;
-            /* Laranja */
             margin-top: 10px;
             display: block;
         }
 
-        /* Botões Finais */
         .acoes-finais {
             margin-top: 40px;
             display: flex;
@@ -217,7 +217,6 @@ $id_cliente = $_SESSION['cliente_id'];
 
         .btn-sair {
             background-color: #f29c38;
-            /* Laranja da logo */
             color: #fff;
             border: 1px solid #f29c38;
         }
@@ -227,7 +226,6 @@ $id_cliente = $_SESSION['cliente_id'];
             border-color: #d8822b;
         }
 
-        /* Responsividade para celular */
         @media (max-width: 600px) {
             .cards-grid {
                 grid-template-columns: 1fr;
@@ -236,6 +234,46 @@ $id_cliente = $_SESSION['cliente_id'];
             .header-painel h1 {
                 font-size: 2rem;
             }
+        }
+
+        /* --- ESTILOS NOVOS PARA OS PEDIDOS --- */
+        .pedido-item {
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #fafafa;
+        }
+
+        .pedido-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #2d4a22;
+        }
+
+        .status-badge {
+            background: #f08a9e;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .btn-remover {
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+
+        .btn-remover:hover {
+            background: #cc0000;
         }
     </style>
 </head>
@@ -258,7 +296,7 @@ $id_cliente = $_SESSION['cliente_id'];
 
         <div class="cards-wrapper">
 
-            <!-- Card Principal -->
+            <!-- Card Principal (Dados) -->
             <div class="card-principal">
                 <h2>Minha Conta</h2>
                 <p>Aqui você pode acompanhar seus pedidos, atualizar seus dados e ver suas flores favoritas.</p>
@@ -269,85 +307,80 @@ $id_cliente = $_SESSION['cliente_id'];
                 </ul>
             </div>
 
-            <!-- NOVO: Meu Carrinho -->
-            <div class="card-principal" style="margin-top: 20px;">
-                <h2>Meu Carrinho</h2>
-                <div id="lista-carrinho">
-                    <!-- O JavaScript vai preencher aqui -->
-                    <p style="color: #777;">Seu carrinho está vazio.</p>
-                </div>
-                <div id="total-carrinho"
-                    style="margin-top: 15px; font-weight: bold; font-size: 1.2rem; color: #2d4a22; display: none;">
-                    Total: R$ <span id="valor-total">0.00</span>
-                </div>
+            <!-- NOVO: MEUS PEDIDOS (Buscados do Banco) -->
+            <div class="card-principal">
+                <h2>Meus Pedidos</h2>
+                <?php if ($resultado_pedidos->num_rows > 0): ?>
+                    <?php while ($pedido = $resultado_pedidos->fetch_assoc()): ?>
+                        <div class="pedido-item">
+                            <div class="pedido-header">
+                                <span>Pedido #<?php echo $pedido['id']; ?></span>
+                                <span class="status-badge"><?php echo $pedido['status']; ?></span>
+                            </div>
+                            <p><strong>Data:</strong> <?php echo date('d/m/Y H:i', strtotime($pedido['data_pedido'])); ?></p>
+                            <p><strong>Total:</strong> R$ <?php echo number_format($pedido['valor_total'], 2, ',', '.'); ?></p>
+                            <!-- Aqui você pode puxar os itens se quiser, mas vamos deixar simples por enquanto -->
+                        </div>
+                    <?php endwhile; ?>
+                <?php else: ?>
+                    <p style="color: #777;">Você ainda não fez nenhum pedido.</p>
+                <?php endif; ?>
+            </div>
 
-                <form action="php/finalizar_pedido.php" method="POST" id="form-finalizar"
-                    style="display: none; margin-top: 20px;">
-                    <input type="hidden" name="carrinho_dados" id="input-carrinho">
-                    <input type="hidden" name="valor_total" id="input-total">
-                    <button type="submit" class="btn btn-sair" style="width: 100%;">Finalizar Pedido</button>
-                </form>
+            <!-- MEU CARRINHO (Ainda usando PHP Sessão) -->
+            <div class="card-principal">
+                <h2>Meu Carrinho</h2>
+                <?php if (count($carrinho) > 0): ?>
+                    <?php foreach ($carrinho as $id_prod => $item):
+                        $subtotal = $item['preco'] * $item['quantidade'];
+                        $total_carrinho += $subtotal;
+                        ?>
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 10px 0; align-items: center;">
+                            <span><?php echo $item['quantidade']; ?>x <?php echo $item['nome']; ?></span>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <strong>R$ <?php echo number_format($subtotal, 2, ',', '.'); ?></strong>
+                                <!-- Botão para remover item (opcional, mas bom ter) -->
+                                <a href="php/remover_carrinho.php?id=<?php echo $id_prod; ?>" class="btn-remover">X</a>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+
+                    <div style="margin-top: 15px; font-weight: bold; font-size: 1.2rem; color: #2d4a22;">
+                        Total: R$ <?php echo number_format($total_carrinho, 2, ',', '.'); ?>
+                    </div>
+
+                    <form action="php/finalizar_pedido.php" method="POST" style="margin-top: 20px;">
+                        <button type="submit" class="btn btn-sair" style="width: 100%;">Finalizar Pedido</button>
+                    </form>
+                <?php else: ?>
+                    <p style="color: #777;">Seu carrinho está vazio.</p>
+                <?php endif; ?>
             </div>
 
             <!-- Grid de Cards Menores -->
             <div class="cards-grid">
-
                 <div class="card-menor">
                     <h3>Desconto Especial</h3>
                     <p>Você ganhou um mimo!</p>
                     <span class="destaque-desconto">10% OFF</span>
                     <p>na sua primeira compra</p>
                 </div>
-
                 <div class="card-menor">
                     <h3>Próximos Passos</h3>
                     <p>Em breve, esta área terá o histórico completo de compras e o rastreio das suas entregas.</p>
                 </div>
-
             </div>
         </div>
 
         <!-- Botões -->
         <div class="acoes-finais">
             <a href="index.php" class="btn btn-outline">Voltar para a Loja</a>
-            <a href="login.php" class="btn btn-sair">Sair da Conta</a>
+            <a href="php/logout.php" class="btn btn-sair">Sair da Conta</a>
         </div>
 
     </div>
 
 </body>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        let carrinho = JSON.parse(localStorage.getItem('carrinhoTriflora')) || [];
-        let lista = document.getElementById('lista-carrinho');
-        let totalDiv = document.getElementById('total-carrinho');
-        let formFinalizar = document.getElementById('form-finalizar');
-        let total = 0;
-
-        if (carrinho.length > 0) {
-            lista.innerHTML = ''; // Limpa o "vazio"
-
-            carrinho.forEach(item => {
-                let subtotal = item.preco * item.quantidade;
-                total += subtotal;
-                lista.innerHTML += `
-                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 10px 0;">
-                    <span>${item.quantidade}x ${item.nome}</span>
-                    <strong>R$ ${subtotal.toFixed(2).replace('.', ',')}</strong>
-                </div>
-            `;
-            });
-
-            // Mostra o total e o botão
-            totalDiv.style.display = 'block';
-            formFinalizar.style.display = 'block';
-            document.getElementById('valor-total').innerText = total.toFixed(2).replace('.', ',');
-
-            // Preenche os inputs escondidos com os dados do carrinho
-            document.getElementById('input-carrinho').value = JSON.stringify(carrinho);
-            document.getElementById('input-total').value = total;
-        }
-    });
-</script>
 
 </html>
