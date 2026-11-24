@@ -86,6 +86,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 
+        
+
 // Fecha a conexão
 mysqli_close($conexao);
 ?>

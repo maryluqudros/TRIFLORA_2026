@@ -350,7 +350,7 @@ $resultado_pedidos = $stmt->get_result();
                         Total: R$ <?php echo number_format($total_carrinho, 2, ',', '.'); ?>
                     </div>
 
-                    <form action="php/finalizar_pedido.php" method="POST" style="margin-top: 20px;">
+                    <form action="finalizar_pedido.php" method="POST" style="margin-top: 20px;">
                         <button type="submit" class="btn btn-sair" style="width: 100%;">Finalizar Pedido</button>
                     </form>
                 <?php else: ?>

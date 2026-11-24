@@ -2,7 +2,7 @@
 // Inicia a sessão
 session_start();
 
-// BLOQUEIO DE SEGURANÇA
+// BLOQUEIO DE SEGURANÇA: Só entra se for funcionário
 if (!isset($_SESSION['funcionario_id'])) {
     header("Location: login.php");
     exit;
@@ -12,8 +12,8 @@ if (!isset($_SESSION['funcionario_id'])) {
 require_once 'php/conexao.php';
 
 // 2. Pega os dados da sessão
-$nome_funcionario = $_SESSION['funcionario_nome'];
-$cargo_funcionario = $_SESSION['funcionario_cargo'];
+$nome_funcionario = $_SESSION['funcionario_nome'] ?? 'Funcionário';
+$cargo_funcionario = $_SESSION['funcionario_cargo'] ?? 'Cargo';
 
 // 3. LÓGICA PARA O FUNCIONÁRIO ATUALIZAR O STATUS DO PEDIDO
 if (isset($_POST['atualizar_status'])) {
@@ -26,22 +26,22 @@ if (isset($_POST['atualizar_status'])) {
     $stmt->execute();
 }
 
-// --- NOVO: BUSCANDO OS NÚMEROS REAIS DO BANCO ---
+// ==========================================
+// BUSCANDO OS NÚMEROS REAIS DO BANCO
+// ==========================================
 
 // 4. Contar Pedidos de Hoje
 $hoje = date('Y-m-d');
-// O LIKE '$hoje%' pega tudo que começar com a data de hoje (ex: 2023-10-25 14:30:00)
 $sql_count_pedidos = "SELECT COUNT(id) as total_pedidos FROM pedidos WHERE data_pedido LIKE '$hoje%'";
 $res_pedidos = mysqli_query($conexao, $sql_count_pedidos);
 $dados_pedidos = mysqli_fetch_assoc($res_pedidos);
-$pedidos_hoje = $dados_pedidos['total_pedidos'];
+$pedidos_hoje = $dados_pedidos['total_pedidos'] ?? 0;
 
 // 5. Contar Produtos no Estoque 
-// (Supondo que sua tabela de produtos se chame 'produtos' e a coluna de estoque 'quantidade')
 $sql_count_produtos = "SELECT COUNT(id) as total_produtos FROM produtos"; 
 $res_produtos = mysqli_query($conexao, $sql_count_produtos);
 $dados_produtos = mysqli_fetch_assoc($res_produtos);
-$produtos_estoque = $dados_produtos['total_produtos'];
+$produtos_estoque = $dados_produtos['total_produtos'] ?? 0;
 
 // 6. BUSCA OS PEDIDOS PARA A TABELA (USANDO JOIN)
 $sql_pedidos = "SELECT p.id, p.valor_total, p.status, p.data_pedido, c.nome as nome_cliente 
@@ -350,11 +350,8 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
         <a href="index.php" class="sidebar-logo">TRIFLORA</a>
         
         <ul class="sidebar-menu">
+            <!-- Apenas Visão Geral -->
             <li><a href="#" class="active">Visão Geral</a></li>
-            <li><a href="#">Pedidos</a></li>
-            <?php if ($cargo_funcionario == 'gerente'): ?>
-            <li><a href="#">Equipe</a></li>
-            <?php endif; ?>
         </ul>
 
         <div class="sidebar-footer">
@@ -377,15 +374,13 @@ $resultado_pedidos = mysqli_query($conexao, $sql_pedidos);
             
             <p class="welcome-text">Bem-vindo(a) de volta! Aqui está o resumo da loja hoje.</p>
 
-            <!-- RESUMO AGORA COM PHP -->
+            <!-- RESUMO -->
             <div class="resumo-grid">
                 <div class="resumo-card laranja">
-                    <!-- Puxa a variável $pedidos_hoje -->
                     <span class="numero"><?php echo $pedidos_hoje; ?></span>
                     <span class="label">Pedidos Hoje</span>
                 </div>
                 <div class="resumo-card rosa">
-                    <!-- Puxa a variável $produtos_estoque -->
                     <span class="numero"><?php echo $produtos_estoque; ?></span>
                     <span class="label">Produtos no Estoque</span>
                 </div>
