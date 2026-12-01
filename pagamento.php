@@ -151,6 +151,9 @@ foreach ($_SESSION['carrinho'] as $item) {
     <div class="pagamento-container">
         <h1>Forma de Pagamento</h1>
         <p class="subtitulo">Escolha como deseja pagar seu pedido</p>
+        <?php if (($_GET['erro'] ?? '') === 'pedido'): ?>
+            <p class="subtitulo" style="color: #8a2218;">Não foi possível registrar o pedido. Tente novamente.</p>
+        <?php endif; ?>
 
         <div class="total-box">
             <span>Total do Pedido</span>

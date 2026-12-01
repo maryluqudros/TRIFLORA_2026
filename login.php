@@ -1,3 +1,7 @@
+<?php
+$erro_login = $_GET['erro'] ?? '';
+$aba = $_GET['aba'] ?? '';
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -26,12 +30,12 @@
 
         <!-- Abas Principais -->
         <div class="main-tabs">
-            <button class="main-tab-btn active" onclick="openMainTab('cliente')">Sou Cliente</button>
-            <button class="main-tab-btn" onclick="openMainTab('funcionario')">Sou Funcionário</button>
+            <button class="main-tab-btn <?php echo $aba === 'funcionario' ? '' : 'active'; ?>" onclick="openMainTab('cliente')">Sou Cliente</button>
+            <button class="main-tab-btn <?php echo $aba === 'funcionario' ? 'active' : ''; ?>" onclick="openMainTab('funcionario')">Sou Funcionário</button>
         </div>
 
         <!-- CONTEÚDO: CLIENTE -->
-        <div id="cliente" class="main-tab-content active">
+        <div id="cliente" class="main-tab-content <?php echo $aba === 'funcionario' ? '' : 'active'; ?>">
             
             <div class="sub-tabs">
                 <button class="sub-tab-btn active" onclick="openSubTab('cliente', 'login')">Login</button>
@@ -80,63 +84,26 @@
             </div>
         </div>
 
-        <!-- CONTEÚDO: FUNCIONÁRIO -->
-        <div id="funcionario" class="main-tab-content">
-            
-            <div class="sub-tabs">
-                <button class="sub-tab-btn active" onclick="openSubTab('funcionario', 'login')">Login</button>
-                <button class="sub-tab-btn" onclick="openSubTab('funcionario', 'cadastro')">Criar Acesso</button>
-            </div>
+        <!-- CONTEÚDO: FUNCIONÁRIO E ADMINISTRADOR -->
+        <div id="funcionario" class="main-tab-content <?php echo $aba === 'funcionario' ? 'active' : ''; ?>">
+            <p class="aviso-acesso">Administrador e funcionário entram por aqui. Quem pode cadastrar ou excluir a equipe é só o administrador, dentro do painel.</p>
 
-            <!-- Login Funcionário -->
-            <div id="funcionario-login" class="sub-tab-content active">
-                <form action="php/funcionarios.php" method="POST" class="auth-form">
-                    <input type="hidden" name="acao" value="login">
-                    <div class="input-group">
-                        <label for="func-email-login">E-mail Corporativo</label>
-                        <input type="email" id="func-email-login" name="email" placeholder="nome@triflora.com" required>
-                    </div>
-                    <div class="input-group">
-                        <label for="func-senha-login">Senha</label>
-                        <input type="password" id="func-senha-login" name="senha" placeholder="Sua senha" required>
-                    </div>
-                    <button type="submit" class="btn-submit btn-func">Acessar Painel</button>
-                </form>
-            </div>
+            <?php if ($erro_login === 'login'): ?>
+                <p class="alerta-login">E-mail ou senha incorretos.</p>
+            <?php endif; ?>
 
-            <!-- Cadastro Funcionário -->
-            <div id="funcionario-cadastro" class="sub-tab-content">
-                <form action="php/funcionarios.php" method="POST" class="auth-form">
-                    <input type="hidden" name="acao" value="cadastro">
-                    <div class="input-group">
-                        <label for="func-nome">Nome do Funcionário</label>
-                        <input type="text" id="func-nome" name="nome" placeholder="Seu nome" required>
-                    </div>
-                    <div class="input-group">
-                        <label for="func-cargo">Cargo</label>
-                        <select id="func-cargo" name="cargo" required>
-                            <option value="" disabled selected>Selecione o cargo...</option>
-                            <option value="gerente">Gerente</option>
-                            <option value="florista">Florista</option>
-                            <option value="atendente">Atendente</option>
-                        </select>
-                    </div>
-                    <div class="input-group">
-                        <label for="func-email-cad">E-mail Corporativo</label>
-                        <input type="email" id="func-email-cad" name="email" placeholder="nome@triflora.com" required>
-                    </div>
-                    <div class="input-group">
-                        <label for="func-senha-cad">Senha</label>
-                        <input type="password" id="func-senha-cad" name="senha" placeholder="Crie uma senha forte" required>
-                    </div>
-                    <div class="input-group">
-                        <label for="func-codigo">Código de Acesso da Loja</label>
-                        <input type="text" id="func-codigo" name="codigo_acesso" placeholder="Código fornecido pela gerência" required>
-                        <small>Necessário para validar novos funcionários.</small>
-                    </div>
-                    <button type="submit" class="btn-submit btn-func">Criar Acesso de Funcionário</button>
-                </form>
-            </div>
+            <form action="php/funcionarios.php" method="POST" class="auth-form">
+                <input type="hidden" name="acao" value="login">
+                <div class="input-group">
+                    <label for="func-email-login">E-mail corporativo</label>
+                    <input type="email" id="func-email-login" name="email" placeholder="nome@triflora.com" required>
+                </div>
+                <div class="input-group">
+                    <label for="func-senha-login">Senha</label>
+                    <input type="password" id="func-senha-login" name="senha" placeholder="Sua senha" required>
+                </div>
+                <button type="submit" class="btn-submit btn-func">Acessar Painel</button>
+            </form>
         </div>
 
     </div>

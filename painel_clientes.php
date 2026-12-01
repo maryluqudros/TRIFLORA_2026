@@ -319,6 +319,9 @@ $resultado_pedidos = $stmt->get_result();
                             </div>
                             <p><strong>Data:</strong> <?php echo date('d/m/Y H:i', strtotime($pedido['data_pedido'])); ?></p>
                             <p><strong>Total:</strong> R$ <?php echo number_format($pedido['valor_total'], 2, ',', '.'); ?></p>
+                            <?php if (!empty($pedido['forma_pagamento'])): ?>
+                                <p><strong>Pagamento:</strong> <?php echo htmlspecialchars($pedido['forma_pagamento']); ?></p>
+                            <?php endif; ?>
                             <!-- Aqui você pode puxar os itens se quiser, mas vamos deixar simples por enquanto -->
                         </div>
                     <?php endwhile; ?>
@@ -350,9 +353,7 @@ $resultado_pedidos = $stmt->get_result();
                         Total: R$ <?php echo number_format($total_carrinho, 2, ',', '.'); ?>
                     </div>
 
-                    <form action="finalizar_pedido.php" method="POST" style="margin-top: 20px;">
-                        <button type="submit" class="btn btn-sair" style="width: 100%;">Finalizar Pedido</button>
-                    </form>
+                    <a href="pagamento.php" class="btn btn-sair" style="width: 100%; display: block; text-align: center; margin-top: 20px;">Finalizar Pedido</a>
                 <?php else: ?>
                     <p style="color: #777;">Seu carrinho está vazio.</p>
                 <?php endif; ?>
