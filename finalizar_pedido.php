@@ -8,10 +8,15 @@ if (!isset($_SESSION['cliente_id'])) {
     exit;
 }
 
-if (isset($_SESSION['carrinho']) && count($_SESSION['carrinho']) > 0) {
+// Verifica se o carrinho tem itens E se a forma de pagamento foi enviada
+if (
+    isset($_SESSION['carrinho']) && count($_SESSION['carrinho']) > 0 &&
+    isset($_POST['forma_pagamento'])
+) {
     
     $cliente_id = $_SESSION['cliente_id'];
     $nome_cliente = $_SESSION['nome_cliente'] ?? $_SESSION['cliente_nome'] ?? 'Cliente';
+    $forma_pagamento = $_POST['forma_pagamento'];   // ⬅️ NOVO
     $total = 0;
 
     foreach ($_SESSION['carrinho'] as $item) {
@@ -19,13 +24,16 @@ if (isset($_SESSION['carrinho']) && count($_SESSION['carrinho']) > 0) {
     }
 
     $data_atual = date('Y-m-d H:i:s');
-    $status = "Aguardando confirmação";
+    $status = "Aguardando pagamento";  // ⬅️ NOVO texto
 
-    $sql = "INSERT INTO pedidos (cliente_id, nome_cliente, valor_total, data_pedido, status) VALUES (?, ?, ?, ?, ?)";
+    // ⬇️ SQL agora inclui forma_pagamento
+    $sql = "INSERT INTO pedidos (cliente_id, nome_cliente, valor_total, data_pedido, status, forma_pagamento) 
+            VALUES (?, ?, ?, ?, ?, ?)";
     $stmt = $conn->prepare($sql);
     
     if ($stmt) {
-        $stmt->bind_param("isdss", $cliente_id, $nome_cliente, $total, $data_atual, $status);
+        // "isdsss" = int, string, double, string, string, string
+        $stmt->bind_param("isdsss", $cliente_id, $nome_cliente, $total, $data_atual, $status, $forma_pagamento);
         
         if ($stmt->execute()) {
             $pedido_id = $conn->insert_id;
@@ -44,7 +52,6 @@ if (isset($_SESSION['carrinho']) && count($_SESSION['carrinho']) > 0) {
 
             unset($_SESSION['carrinho']);
 
-            // Redireciona para a tela de SUCESSO
             header("Location: sucesso.php");
             exit;
         }
