@@ -14,5 +14,3 @@ if (!$conexao) {
 }
 $conn = $conexao; // Cria um apelido para a variável funcionar nos dois arquivos
 
-?>
-
